@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Job Detector - AI Powered</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-label {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .submit-btn {
+            padding: 14px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .example-urls {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 10px;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+
+        .example-urls strong {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .results {
+            margin-top: 40px;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .result-card {
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            border-left: 5px solid;
+        }
+
+        .result-card.fake {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+        }
+
+        .result-card.real {
+            border-left-color: #28a745;
+            background: #f5fff8;
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .label-badge {
+            font-size: 1.3em;
+            font-weight: 700;
+            padding: 8px 16px;
+            border-radius: 50px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .label-badge.fake {
+            background: #dc3545;
+            color: white;
+        }
+
+        .label-badge.real {
+            background: #28a745;
+            color: white;
+        }
+
+        .confidence-badge {
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .confidence-badge.high {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .confidence-badge.medium {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .confidence-badge.low {
+            background: #6c757d;
+            color: white;
+        }
+
+        .score-meter {
+            margin: 20px 0;
+        }
+
+        .score-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+
+        .score-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #ffc107, #dc3545);
+            transition: width 0.6s ease-out;
+            border-radius: 10px;
+        }
+
+        .score-value {
+            text-align: right;
+            font-weight: 600;
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .reasons-section {
+            margin-top: 20px;
+        }
+
+        .reasons-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 1em;
+        }
+
+        .reason {
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            background: white;
+            border-left: 3px solid #dc3545;
+            border-radius: 5px;
+            color: #333;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .excerpt-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .excerpt-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+        }
+
+        .excerpt-text {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.6;
+            font-style: italic;
+            max-height: 150px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .error {
+            background: #fff5f5;
+            border: 2px solid #dc3545;
+            border-radius: 10px;
+            padding: 20px;
+            color: #721c24;
+            margin-top: 20px;
+        }
+
+        .error-title {
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .error-message {
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .url-display {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: #666;
+            word-break: break-all;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 5px;
+            border: 1px solid #e0e0e0;
+            margin-bottom: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 30px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(102, 126, 234, 0.2);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .input-wrapper {
+                flex-direction: column;
+            }
+
+            .submit-btn {
+                width: 100%;
+            }
+
+            .result-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Fake Job Detector</h1>
+            <p>AI-powered detection of fraudulent job postings</p>
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <label class="input-label" for="urlInput">Analyze a Job Posting URL</label>
+                <div class="input-wrapper">
+                    <input
+                        type="url"
+                        id="urlInput"
+                        class="url-input"
+                        placeholder="https://example.com/job-posting"
+                        autocomplete="off"
+                    >
+                    <button class="submit-btn" id="analyzeBtn" onclick="analyzeUrl()">
+                        Analyze
+                    </button>
+                </div>
+                <div class="example-urls">
+                    <strong>💡 Tips:</strong>
+                    • Enter the full URL of the job posting page<br>
+                    • The detector checks keywords, domain, contact methods, and more<br>
+                    • Results show confidence level and specific red flags found
+                </div>
+            </div>
+
+            <div id="resultsContainer" class="results"></div>
+        </div>
+    </div>
+
+    <script>
+        const urlInput = document.getElementById('urlInput');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        // Allow Enter key to submit
+        urlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                analyzeUrl();
+            }
+        });
+
+        async function analyzeUrl() {
+            const url = urlInput.value.trim();
+
+            if (!url) {
+                showError('Please enter a URL');
+                return;
+            }
+
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                showError('URL must start with http:// or https://');
+                return;
+            }
+
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '<span class="spinner"></span>Analyzing...';
+            resultsContainer.innerHTML = '<div class="loading"><div class="loading-spinner"></div>Analyzing job posting...</div>';
+            resultsContainer.classList.add('show');
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url: url })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    showError(data.error || 'Analysis failed', data.details);
+                    return;
+                }
+
+                displayResults(data);
+            } catch (error) {
+                showError('Connection error', error.message);
+            } finally {
+                analyzeBtn.disabled = false;
+                analyzeBtn.textContent = 'Analyze';
+            }
+        }
+
+        function displayResults(data) {
+            const isFake = data.label === 'fake';
+            const html = `
+                <div class="result-card ${data.label}">
+                    <div class="result-header">
+                        <span class="label-badge ${data.label}">
+                            ${isFake ? '⚠️ SUSPICIOUS JOB' : '✓ LIKELY LEGITIMATE'}
+                        </span>
+                        <span class="confidence-badge ${data.confidence}">
+                            ${data.confidence.toUpperCase()} CONFIDENCE
+                        </span>
+                    </div>
+
+                    <div class="url-display">
+                        <strong>URL:</strong> ${escapeHtml(data.url)}
+                    </div>
+
+                    <div class="score-meter">
+                        <div class="score-label">Suspicion Score</div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: ${data.score * 100}%"></div>
+                        </div>
+                        <div class="score-value">${(data.score * 100).toFixed(1)}% suspicious</div>
+                    </div>
+
+                    ${data.reasons.length > 0 ? `
+                        <div class="reasons-section">
+                            <div class="reasons-title">🚩 Red Flags Detected (${data.reasons.length}):</div>
+                            ${data.reasons.map(reason => `<div class="reason">${escapeHtml(reason)}</div>`).join('')}
+                        </div>
+                    ` : `
+                        <div class="reasons-section">
+                            <div class="reasons-title">✓ No major red flags detected</div>
+                        </div>
+                    `}
+
+                    ${data.sample_excerpt ? `
+                        <div class="excerpt-section">
+                            <div class="excerpt-title">📝 Job Posting Preview:</div>
+                            <div class="excerpt-text">${escapeHtml(data.sample_excerpt)}...</div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            resultsContainer.innerHTML = html;
+            resultsContainer.classList.add('show');
+        }
+
+        function showError(error, details = '') {
+            const html = `
+                <div class="error">
+                    <div class="error-title">❌ ${escapeHtml(error)}</div>
+                    ${details ? `<div class="error-message">${escapeHtml(details)}</div>` : ''}
+                </div>
+            `;
+            resultsContainer.innerHTML = html;
+            resultsContainer.classList.add('show');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

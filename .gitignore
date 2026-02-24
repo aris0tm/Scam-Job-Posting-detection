@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+*.egg-info/
+dist/
+build/
+
+# Java/Maven
+target/
+*.jar
+*.class
+.classpath
+.project
+.settings/
+*.iml
+.idea/
+
+# Setup marker
+.setup_done
+
+# IDE
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.local
+
+# Frontend builds
+node_modules/
+frontend/target/
+
+# Backend virtual environments
+backend/.venv/
+
+# OS
+Thumbs.db
+.DS_Store
